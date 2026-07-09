@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{K}ode — AI Chat</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Sidebar overlay (click to close) -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- App Logo / Brand -->
+      <div class="sidebar-brand">
+        <div class="sidebar-logo kode-logo">
+          <span class="kode-k">K</span>
+        </div>
+        <div class="sidebar-title-wrap">
+          <span class="sidebar-title"><span class="kode-brace">{</span>K<span class="kode-brace">}</span>ode</span>
+          <span class="sidebar-version">v1.0.0</span>
+        </div>
+      </div>
+
+      <!-- New Chat Button -->
+      <button class="new-chat-btn" id="new-chat-btn">
+        <span class="btn-icon">＋</span>
+        New Chat
+      </button>
+
+      <!-- Navigation Sections -->
+      <nav class="sidebar-nav">
+
+        <!-- Search -->
+        <div class="sidebar-section">
+          <button class="nav-btn active" id="search-btn" title="Search chats">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-label">Search</span>
+          </button>
+        </div>
+
+        <!-- Recent Chats -->
+        <div class="sidebar-section">
+          <button class="nav-btn" id="recent-btn" title="Recent chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-label">Recent Chats</span>
+          </button>
+          <!-- Recent chat list (populated by JS) -->
+          <ul class="recent-list" id="recent-list">
+            <li class="recent-item" data-id="1">
+              <span class="recent-text">Explain neural networks</span>
+              <button class="recent-delete-btn" title="Delete chat">✕</button>
+            </li>
+            <li class="recent-item" data-id="2">
+              <span class="recent-text">Python code review</span>
+              <button class="recent-delete-btn" title="Delete chat">✕</button>
+            </li>
+            <li class="recent-item" data-id="3">
+              <span class="recent-text">Write a cover letter</span>
+              <button class="recent-delete-btn" title="Delete chat">✕</button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Projects -->
+        <div class="sidebar-section">
+          <button class="nav-btn" id="project-btn" title="Projects">
+            <span class="nav-icon">📁</span>
+            <span class="nav-label">Projects</span>
+          </button>
+        </div>
+
+      </nav>
+
+      <!-- Sidebar Footer: Backend Selector + Settings -->
+      <div class="sidebar-footer">
+        <select id="backend-select" class="backend-select" title="Select AI backend">
+          <option value="lmstudio">🧠 LM Studio</option>
+          <option value="ollama">🦙 Ollama</option>
+        </select>
+        <button id="settings-btn" class="settings-btn" title="Settings">⚙</button>
+      </div>
+
+    </aside>
+
+    <!-- ===== MAIN AREA ===== -->
+    <div class="main-area">
+
+      <!-- Top bar -->
+      <header class="title-bar">
+        <div class="title-bar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle" title="Toggle sidebar">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+          </button>
+          <h1 id="chat-title">New Conversation</h1>
+          <button id="rename-btn" class="rename-btn" title="Rename conversation">✏️</button>
+          <input id="rename-input" class="rename-input hidden" type="text" maxlength="60" placeholder="Conversation name…" />
+        </div>
+        <div class="title-bar-right">
+          <span id="model-badge" class="model-badge">Gemma</span>
+
+          <!-- Status Menu Button -->
+          <button id="status-btn" class="tb-icon-btn" title="System &amp; Service Status">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            <span class="status-dot-indicator" id="status-dot-indicator"></span>
+          </button>
+
+          <!-- Notification Bell -->
+          <button id="notif-btn" class="tb-icon-btn" title="Notifications">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-badge" id="notif-count" style="display:none">0</span>
+          </button>
+
+          <!-- Help -->
+          <button id="help-btn" class="tb-icon-btn" title="Help &amp; Keyboard Shortcuts (F1)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </button>
+
+          <!-- Right panel toggle -->
+          <button id="right-panel-toggle" class="right-panel-toggle" title="Toggle right panel">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="11" y1="1" x2="11" y2="15" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <main class="chat-container">
+        <div id="messages" class="messages">
+          <!-- Placeholder welcome -->
+          <div class="welcome-msg">
+            <div class="welcome-icon">🤖</div>
+            <h2>How can I help you today?</h2>
+            <p>Select a backend from the sidebar, then start chatting.</p>
+          </div>
+        </div>
+
+        <!-- Input bar wrapper -->
+        <div class="chat-input-wrapper">
+          <div id="attachment-preview-container" class="attachment-preview-container hidden"></div>
+          <form id="chat-form" class="chat-input">
+            <div class="chat-input-actions">
+              <button type="button" class="attachment-btn" id="attach-file-btn" title="Attach File (Ctrl+U)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+              </button>
+              <button type="button" class="attachment-btn" id="attach-folder-btn" title="Attach Folder">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+              </button>
+            </div>
+            
+            <input type="text" id="user-input" placeholder="Message {K}ode…" autocomplete="off" />
+            
+            <!-- Hidden inputs for file/folder selection -->
+            <input type="file" id="file-selector" style="display: none;" multiple />
+            <input type="file" id="folder-selector" style="display: none;" webkitdirectory directory multiple />
+
+            <button type="submit" id="send-btn" title="Send message">
+              <span>➤</span>
+            </button>
+          </form>
+        </div>
+      </main>
+
+    </div><!-- /.main-area -->
+
+    <!-- ===== RIGHT PANEL ===== -->
+    <aside class="right-panel" id="right-panel">
+
+      <!-- Resize handle -->
+      <div id="right-panel-resizer" class="resizer-handle" title="Drag to resize panel"></div>
+
+      <!-- Tab nav -->
+      <div class="rp-tabs">
+        <button class="rp-tab active" data-tab="overview" id="tab-overview">Overview</button>
+        <button class="rp-tab" data-tab="review" id="tab-review">Review</button>
+      </div>
+
+      <!-- Overview panel -->
+      <div class="rp-content" id="rp-overview">
+        <div class="rp-section">
+          <h3 class="rp-section-title">📊 Conversation Stats</h3>
+          <ul class="rp-stat-list">
+            <li><span class="rp-stat-label">Messages</span><span class="rp-stat-value" id="stat-messages">0</span></li>
+            <li><span class="rp-stat-label">Backend</span><span class="rp-stat-value" id="stat-backend">—</span></li>
+            <li><span class="rp-stat-label">Model</span><span class="rp-stat-value" id="stat-model">—</span></li>
+            <li><span class="rp-stat-label">Session</span><span class="rp-stat-value" id="stat-session">Active</span></li>
+          </ul>
+        </div>
+        <div class="rp-section">
+          <h3 class="rp-section-title">⚡ Token Utilization</h3>
+          <ul class="rp-stat-list">
+            <li><span class="rp-stat-label">Prompt Tokens</span><span class="rp-stat-value" id="token-prompt">0</span></li>
+            <li><span class="rp-stat-label">Completion Tokens</span><span class="rp-stat-value" id="token-completion">0</span></li>
+            <li><span class="rp-stat-label">Total Tokens</span><span class="rp-stat-value" id="token-total">0</span></li>
+          </ul>
+        </div>
+        <div class="rp-section">
+          <h3 class="rp-section-title">⚙️ System Utilization</h3>
+          <ul class="rp-stat-list">
+            <li><span class="rp-stat-label">CPU Usage</span><span class="rp-stat-value" id="system-cpu">—</span></li>
+            <li><span class="rp-stat-label">RAM (Used/Total)</span><span class="rp-stat-value" id="system-ram">—</span></li>
+            <li><span class="rp-stat-label">App Memory</span><span class="rp-stat-value" id="app-ram">—</span></li>
+          </ul>
+        </div>
+        <div class="rp-section">
+          <h3 class="rp-section-title">🔍 Text Accessibility</h3>
+          <div class="rp-font-control">
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: rgba(180,190,215,0.85); margin-bottom: 0.4rem;">
+              <span>Font Size</span>
+              <span id="font-size-val">15px</span>
+            </div>
+            <input type="range" id="font-size-slider" min="12" max="24" value="15" step="1" style="width: 100%; accent-color: hsl(210,80%,55%); cursor: pointer;" />
+          </div>
+        </div>
+        <div class="rp-section">
+          <h3 class="rp-section-title">💡 Quick Tips</h3>
+          <ul class="rp-tips">
+            <li>Press <kbd>Ctrl+B</kbd> to toggle sidebar</li>
+            <li>Click ✏️ to rename conversation</li>
+            <li>Switch backends anytime from the sidebar</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Review panel -->
+      <div class="rp-content hidden" id="rp-review">
+        <div class="rp-section">
+          <h3 class="rp-section-title">📝 Chat Summary</h3>
+          <p class="rp-placeholder" id="review-summary">Start a conversation to see a summary here.</p>
+        </div>
+        <div class="rp-section">
+          <h3 class="rp-section-title">🔑 Key Points</h3>
+          <ul class="rp-tips" id="review-keypoints">
+            <li class="rp-placeholder-item">Key topics will appear as you chat.</li>
+          </ul>
+        </div>
+        <div class="rp-section">
+          <button class="rp-action-btn" id="copy-chat-btn">📋 Copy Full Chat</button>
+          <button class="rp-action-btn" id="clear-chat-btn">🗑 Clear Chat</button>
+        </div>
+      </div>
+
+    </aside><!-- /.right-panel -->
+
+  </div><!-- /#app -->
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2>⚙ Configuration</h2>
+        <button class="modal-close" id="settings-cancel">✕</button>
+      </div>
+      <form id="settings-form">
+
+        <fieldset class="settings-group">
+          <legend>🧠 LM Studio</legend>
+          <label for="lmstudio-url">Server URL</label>
+          <input type="text" id="lmstudio-url" placeholder="http://127.0.0.1:1234/v1/chat/completions" />
+          <label for="lmstudio-model">Model Name</label>
+          <input type="text" id="lmstudio-model" placeholder="e.g. gemma-3-12b-it" />
+          <label for="lmstudio-api-key">API Key (optional)</label>
+          <input type="password" id="lmstudio-api-key" placeholder="Leave blank if none" />
+        </fieldset>
+
+        <fieldset class="settings-group">
+          <legend>🦙 Ollama</legend>
+          <label for="ollama-url">Server URL</label>
+          <input type="text" id="ollama-url" placeholder="http://127.0.0.1:11434/api/chat" />
+          <label for="ollama-model">Model Name</label>
+          <input type="text" id="ollama-model" placeholder="e.g. llama3, mistral, gemma2" />
+        </fieldset>
+
+        <fieldset class="settings-group">
+          <legend>🔌 Model Context Protocol (MCP)</legend>
+          <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; cursor: pointer; font-size: 0.8rem; color: rgba(180,190,215,0.95);">
+            <input type="checkbox" id="mcp-enabled" style="width: auto; cursor: pointer;" />
+            <span>Enable Filesystem MCP Server</span>
+          </label>
+          
+          <label for="mcp-folder">Allowed Server Folder</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="mcp-folder" placeholder="Select folder path..." readonly style="flex: 1;" />
+            <button type="button" id="mcp-folder-select" class="btn-secondary" style="padding: 0 0.75rem; flex-shrink: 0; font-size: 0.8rem;">📁 Browse</button>
+          </div>
+          
+          <label for="mcp-port">Server Port</label>
+          <input type="number" id="mcp-port" min="1024" max="65535" placeholder="e.g., 3000" />
+          
+          <div id="mcp-connection-info" style="font-size: 0.72rem; color: rgba(160,180,210,0.55); margin-top: 0.4rem; padding: 0.5rem; background: rgba(0,0,0,0.18); border-radius: 6px; border: 1px dashed rgba(255,255,255,0.06); line-height: 1.4;">
+            Status: <span id="mcp-status-text" style="color: #ff6060; font-weight: 600;">Offline</span>
+            <div id="mcp-details-text" style="margin-top: 0.2rem; display: none;">
+              SSE Endpoint: <code style="background: rgba(255,255,255,0.08); padding: 0.1rem 0.3rem; border-radius: 3px; font-family: monospace;" id="mcp-endpoint-code">http://127.0.0.1:3000</code>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="modal-actions">
+          <button type="button" id="settings-cancel-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" id="settings-save" class="btn-primary">💾 Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== SEARCH MODAL ===== -->
+  <div id="search-modal" class="modal hidden">
+    <div class="modal-content glass" style="max-width:480px;">
+      <div class="modal-header">
+        <h2>🔍 Search Chats</h2>
+        <button class="modal-close" id="search-close">✕</button>
+      </div>
+      <input type="text" id="search-input" class="search-box" placeholder="Search messages…" autofocus />
+      <div id="search-results" class="search-results">
+        <p class="search-hint">Type to search your chat history…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HELP (SHORTCUTS) MODAL ===== -->
+  <div id="help-modal" class="modal hidden">
+    <div class="modal-content glass" style="max-width: 620px; max-height: 85vh;">
+      <div class="modal-header">
+        <h2>⌨️ Keyboard Shortcuts Cheatsheet</h2>
+        <button class="modal-close" id="help-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 1.5rem; overflow-y: auto; max-height: calc(85vh - 80px);">
+        <div class="shortcuts-grid">
+          <div class="shortcut-cat">
+            <h3>🗂 Application</h3>
+            <ul>
+              <li><span>Ctrl + N</span><kbd>New Chat</kbd></li>
+              <li><span>Ctrl + Shift + N</span><kbd>New Window</kbd></li>
+              <li><span>Ctrl + O</span><kbd>Open Chat Search</kbd></li>
+              <li><span>Ctrl + S</span><kbd>Save Chat to disk</kbd></li>
+              <li><span>Ctrl + Shift + S</span><kbd>Export Chat Text</kbd></li>
+              <li><span>Ctrl + W</span><kbd>Close Current Chat</kbd></li>
+              <li><span>Ctrl + Q</span><kbd>Exit Application</kbd></li>
+              <li><span>F1</span><kbd>Help Cheatsheet</kbd></li>
+              <li><span>F11 / Alt + Enter</span><kbd>Toggle Full Screen</kbd></li>
+            </ul>
+          </div>
+          <div class="shortcut-cat">
+            <h3>💬 Chat & Inputs</h3>
+            <ul>
+              <li><span>Enter</span><kbd>Send Message</kbd></li>
+              <li><span>Shift + Enter</span><kbd>New Line</kbd></li>
+              <li><span>Ctrl + Enter</span><kbd>Force Send</kbd></li>
+              <li><span>Esc</span><kbd>Stop AI Generation</kbd></li>
+              <li><span>Ctrl + R</span><kbd>Regenerate Response</kbd></li>
+              <li><span>Ctrl + D</span><kbd>Duplicate Chat</kbd></li>
+              <li><span>Ctrl + L</span><kbd>Clear Input Box</kbd></li>
+              <li><span>Ctrl + Shift + Del</span><kbd>Clear Current Chat</kbd></li>
+              <li><span>Ctrl + Shift + H</span><kbd>Clear All History</kbd></li>
+            </ul>
+          </div>
+          <div class="shortcut-cat">
+            <h3>🧭 Navigation & Sidebar</h3>
+            <ul>
+              <li><span>Ctrl + B</span><kbd>Toggle Sidebar</kbd></li>
+              <li><span>Ctrl + Shift + B</span><kbd>Expand Sidebar</kbd></li>
+              <li><span>Ctrl + F</span><kbd>Search Current Chat</kbd></li>
+              <li><span>Delete</span><kbd>Delete Selected Chat</kbd></li>
+              <li><span>F2</span><kbd>Rename Chat</kbd></li>
+              <li><span>Ctrl + 1 / 2 / 3 / 4</span><kbd>Focus Sidebar/Chat/Input/Activity</kbd></li>
+              <li><span>Ctrl + Tab / Shift+Tab</span><kbd>Next/Previous Chat</kbd></li>
+              <li><span>Alt + Left / Right</span><kbd>Prev/Next Chat</kbd></li>
+            </ul>
+          </div>
+          <div class="shortcut-cat">
+            <h3>🧠 AI, Activity & Utilities</h3>
+            <ul>
+              <li><span>Ctrl + M</span><kbd>Switch AI Backend Model</kbd></li>
+              <li><span>Ctrl + G</span><kbd>Google Gemini</kbd></li>
+              <li><span>Ctrl + Shift + L</span><kbd>Switch to LM Studio</kbd></li>
+              <li><span>Ctrl + Shift + O</span><kbd>Switch to Ollama</kbd></li>
+              <li><span>Ctrl + J</span><kbd>Toggle Activity Panel</kbd></li>
+              <li><span>Ctrl + Shift + J</span><kbd>Clear Activity Stats</kbd></li>
+              <li><span>Ctrl + Alt + L</span><kbd>View Logs on Disk</kbd></li>
+              <li><span>Ctrl + T</span><kbd>Toggle Theme</kbd></li>
+              <li><span>Ctrl + ,</span><kbd>Open Settings</kbd></li>
+              <li><span>Ctrl + P / Ctrl + K</span><kbd>Command Palette</kbd></li>
+              <li><span>Ctrl + + / - / 0</span><kbd>Zoom In/Out/Reset</kbd></li>
+            </ul>
+          </div>
+        </div>
+        <!-- Version strip -->
+        <div class="help-version-strip">
+          <div class="help-version-logo"><span class="kode-brace">{</span>K<span class="kode-brace">}</span>ode</div>
+          <div class="help-version-info">
+            <span class="hv-pill">v1.0.0</span>
+            <span class="hv-sep">·</span>
+            <span>Electron + Vite + Vanilla JS</span>
+            <span class="hv-sep">·</span>
+            <span>LM Studio &amp; Ollama backends</span>
+          </div>
+          <div class="help-version-info" style="margin-top:0.25rem;opacity:0.5;font-size:0.72rem;">
+            Built for Windows — All data stored locally
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATUS MENU DROPDOWN ===== -->
+  <div id="status-menu-panel" class="status-menu-panel hidden" role="dialog" aria-label="Status Menu">
+    <div class="status-menu-header">
+      <span class="status-menu-title">🚦 System &amp; Service Status</span>
+      <span class="status-menu-pulse" id="status-menu-pulse"></span>
+    </div>
+    <div class="status-menu-body">
+      
+      <!-- AI Status -->
+      <div class="status-item-group">
+        <div class="status-group-header">
+          <span class="status-group-icon">🧠</span>
+          <span class="status-group-label">AI Backend</span>
+          <span class="status-pill status-pill-online" id="status-ai-pill">Online</span>
+        </div>
+        <div class="status-group-content">
+          <div class="status-row"><span>Provider</span><strong id="status-ai-provider">LM Studio</strong></div>
+          <div class="status-row"><span>Model</span><strong id="status-ai-model">gemma-3-12b-it</strong></div>
+          <div class="status-row"><span>Endpoint</span><code id="status-ai-endpoint">http://127.0.0.1:1234</code></div>
+        </div>
+      </div>
+
+      <!-- MCP Status -->
+      <div class="status-item-group">
+        <div class="status-group-header">
+          <span class="status-group-icon">🔌</span>
+          <span class="status-group-label">MCP Server</span>
+          <span class="status-pill status-pill-offline" id="status-mcp-pill">Offline</span>
+        </div>
+        <div class="status-group-content">
+          <div class="status-row"><span>Port</span><strong id="status-mcp-port">3000</strong></div>
+          <div class="status-row"><span>Folder</span><code id="status-mcp-folder" title="No folder selected">Not Set</code></div>
+        </div>
+      </div>
+
+      <!-- Machine Status -->
+      <div class="status-item-group">
+        <div class="status-group-header">
+          <span class="status-group-icon">💻</span>
+          <span class="status-group-label">Machine Resource</span>
+        </div>
+        <div class="status-group-content">
+          <div class="status-row"><span>CPU Usage</span><strong id="status-mach-cpu">0.0%</strong></div>
+          <div class="status-row"><span>RAM (Used/Total)</span><strong id="status-mach-ram">0.0 GB / 0.0 GB</strong></div>
+          <div class="status-row"><span>App Memory</span><strong id="status-mach-appmem">0 MB</strong></div>
+        </div>
+      </div>
+
+      <!-- Token Status -->
+      <div class="status-item-group" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+        <div class="status-group-header">
+          <span class="status-group-icon">⚡</span>
+          <span class="status-group-label">Token Stats</span>
+        </div>
+        <div class="status-group-content">
+          <div class="status-row"><span>Prompt Tokens</span><strong id="status-tok-prompt">0</strong></div>
+          <div class="status-row"><span>Completion Tokens</span><strong id="status-tok-completion">0</strong></div>
+          <div class="status-row"><span>Total Tokens</span><strong id="status-tok-total">0</strong></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== NOTIFICATION DROPDOWN ===== -->
+  <div id="notif-panel" class="notif-panel hidden" role="dialog" aria-label="Notifications">
+    <div class="notif-panel-header">
+      <span class="notif-panel-title">🔔 Notifications</span>
+      <button id="notif-clear-all" class="notif-clear-btn" title="Clear all">Clear all</button>
+    </div>
+    <ul class="notif-list" id="notif-list">
+      <!-- Dynamic notifications rendered here -->
+    </ul>
+    <div class="notif-empty" id="notif-empty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:0.5rem">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <p>All caught up!</p>
+    </div>
+  </div>
+
+  <!-- ===== COMMAND PALETTE MODAL ===== -->
+  <div id="palette-modal" class="modal hidden">
+    <div class="modal-content glass" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>🛠 Command Palette</h2>
+        <button class="modal-close" id="palette-close">✕</button>
+      </div>
+      <input type="text" id="palette-input" class="search-box" placeholder="Type a command (e.g., New Chat, Theme, Zoom)..." autofocus />
+      <div id="palette-results" class="palette-results" style="padding: 0 1.5rem 1.5rem; max-height: 300px; overflow-y: auto;">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
